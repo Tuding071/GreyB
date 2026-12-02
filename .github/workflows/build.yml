@@ -34,12 +34,6 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-gradle-
 
-      - name: Cache release keystore
-        uses: actions/cache@v4
-        with:
-          path: app/release.keystore
-          key: greyb-keystore-v1
-
       - name: Generate project structure
         run: |
           mkdir -p app/src/main/java/com/greyb/keyboard
@@ -50,6 +44,14 @@ jobs:
           mkdir -p app/src/main/res/values
           mkdir -p app/src/main/assets
           mkdir -p gradle/wrapper
+
+      # FIXED SIGNING KEY: embedded in this yml (base64) so every build is signed by the
+      # SAME key forever. Android only allows an update when the signature matches, so
+      # builds now install over the old app without uninstalling. Never change this block.
+      - name: Restore fixed signing keystore
+        run: |
+          echo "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" | base64 -d > app/release.keystore
+          ls -l app/release.keystore
 
       - name: Copy words.txt to assets
         run: |
@@ -217,9 +219,9 @@ jobs:
               <LinearLayout android:layout_width="match_parent" android:layout_height="55dp"
                   android:orientation="horizontal" android:gravity="center_vertical"
                   android:paddingStart="3dp" android:paddingEnd="3dp">
-                  <TextView android:id="@+id/btn_clipboard" android:layout_width="42dp"
-                      android:layout_height="match_parent" android:gravity="center" android:text="Clip"
-                      android:textColor="#ffffff" android:textSize="13sp" android:background="@drawable/key_bg_dark"/>
+                  <TextView android:id="@+id/btn_guide" android:layout_width="42dp"
+                      android:layout_height="match_parent" android:gravity="center" android:text="?"
+                      android:textColor="#ffffff" android:textSize="18sp" android:background="@drawable/key_bg_dark"/>
                   <LinearLayout android:layout_width="0dp" android:layout_height="match_parent"
                       android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
                       <TextView android:id="@+id/sug2" android:layout_width="0dp" android:layout_height="match_parent"
@@ -234,8 +236,8 @@ jobs:
                           android:layout_weight="1" android:gravity="center" android:background="@drawable/sug_bg"
                           android:textColor="#ffffff" android:textSize="18sp" android:paddingStart="3dp" android:paddingEnd="3dp"/>
                   </LinearLayout>
-                  <TextView android:id="@+id/btn_tools" android:layout_width="42dp"
-                      android:layout_height="match_parent" android:gravity="center" android:text="Edit"
+                  <TextView android:id="@+id/btn_clipboard" android:layout_width="42dp"
+                      android:layout_height="match_parent" android:gravity="center" android:text="Clip"
                       android:textColor="#ffffff" android:textSize="13sp" android:background="@drawable/key_bg_dark"/>
               </LinearLayout>
 
@@ -295,7 +297,7 @@ jobs:
                   <TextView android:id="@+id/btn_backspace" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.5" android:gravity="center" android:text="Del" android:textColor="#fff" android:textSize="14sp" android:background="@drawable/key_bg_dark"/>
               </LinearLayout>
 
-              <LinearLayout android:id="@+id/row_bottom" android:layout_width="match_parent" android:layout_height="55dp"
+              <LinearLayout android:layout_width="match_parent" android:layout_height="55dp"
                   android:orientation="horizontal" android:paddingStart="3dp" android:paddingEnd="3dp">
                   <TextView android:id="@+id/btn_symbols" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.5" android:gravity="center" android:text="\?123" android:textColor="#fff" android:textSize="16sp" android:background="@drawable/key_bg_dark"/>
                   <TextView android:id="@+id/btn_emoji" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="Emj" android:textColor="#fff" android:textSize="13sp" android:background="@drawable/key_bg_dark"/>
@@ -362,7 +364,6 @@ jobs:
 
               private lateinit var rootFrame: FrameLayout
               private lateinit var qwertyView: View
-              private lateinit var bottomRow: View
 
               // ── Pull-down hint fields ─────────────────────────────────────────
               private lateinit var dimView: View
@@ -471,11 +472,6 @@ jobs:
                   dimView.visibility = View.GONE
                   hintBubble.visibility = View.GONE
                   setPullArmed(false)
-              }
-
-              private fun bottomRowTop(): Float {
-                  val loc = IntArray(2); bottomRow.getLocationOnScreen(loc)
-                  return loc[1].toFloat()
               }
 
               // ── Overlay ───────────────────────────────────────────────────────
@@ -626,24 +622,29 @@ jobs:
                   }
               }
 
-              // Letter key that types on lift, or runs a shortcut when pulled down to the bottom row
-              private fun setupPullKey(view: View, keyView: TextView, letter: Char, label: String, action: () -> Unit) {
+              // Key that does onTap on a plain tap (on lift), or runs `action` when pulled
+              // down to the NEXT ROW (finger passes the bottom edge of the key's own row).
+              private fun setupPullKey(view: View, keyView: TextView, label: String, onTap: () -> Unit, action: () -> Unit) {
                   keyView.setTag(R.id.original_bg_tag, R.drawable.key_bg)
-                  var startY = 0f; var pulling = false
+                  var startY = 0f; var rowBottom = 0f; var pulling = false
                   val showAt = 12.dp.toFloat()
                   view.setOnTouchListener { _, e ->
                       when (e.actionMasked) {
-                          MotionEvent.ACTION_DOWN -> { pressKey(keyView); startY = e.rawY; pulling = false; true }
+                          MotionEvent.ACTION_DOWN -> {
+                              pressKey(keyView); startY = e.rawY; pulling = false
+                              val l = IntArray(2); keyView.getLocationOnScreen(l)
+                              rowBottom = (l[1] + keyView.height).toFloat(); true
+                          }
                           MotionEvent.ACTION_MOVE -> {
                               if (!pulling && e.rawY - startY > showAt) { pulling = true; showPullHint(keyView, label) }
-                              if (pulling) setPullArmed(e.rawY >= bottomRowTop())
+                              if (pulling) setPullArmed(e.rawY >= rowBottom)
                               true
                           }
                           MotionEvent.ACTION_UP -> {
                               releaseKey(keyView)
-                              val armed = pulling && e.rawY >= bottomRowTop()
+                              val armed = pulling && e.rawY >= rowBottom
                               hidePullHint()
-                              if (armed) action() else if (!pulling) typeChar(letter)
+                              if (armed) action() else if (!pulling) onTap()
                               pulling = false; true
                           }
                           MotionEvent.ACTION_CANCEL -> { releaseKey(keyView); hidePullHint(); pulling = false; true }
@@ -674,6 +675,51 @@ jobs:
               }
 
               private fun doPaste() { currentInputConnection?.performContextMenuAction(android.R.id.paste); syncClip(); clearSugs() }
+
+              // 1 pulled down = cursor to the very beginning, 0 pulled down = to the very end
+              private fun goStart() { currentInputConnection?.setSelection(0, 0); clearSugs() }
+              private fun goEnd() {
+                  val ic = currentInputConnection ?: return
+                  val ext = ic.getExtractedText(ExtractedTextRequest().apply { token = 0; flags = 0 }, 0)
+                  if (ext != null) { val end = ext.startOffset + (ext.text?.length ?: 0); ic.setSelection(end, end) }
+                  else sendKey(KeyEvent.KEYCODE_MOVE_END, KeyEvent.META_CTRL_ON)
+                  clearSugs()
+              }
+
+              // ── GUIDE overlay ─────────────────────────────────────────────────
+
+              private fun showGuideOverlay() {
+                  val items = listOf(
+                      "Pull  a  down one row" to "Select all",
+                      "Pull  c  down one row" to "Copy (highlight clears, cursor goes to the end)",
+                      "Pull  v  down one row" to "Paste (adds after the cursor)",
+                      "Pull  1  down one row" to "Cursor to the very beginning of the text",
+                      "Pull  0  down one row" to "Cursor to the very end of the text",
+                      "Del: swipe left" to "Highlights characters as you swipe; swipe back right to unselect; lift your finger to delete them",
+                      "Del: tap / hold" to "Tap deletes one character; hold repeats",
+                      "Space: slide" to "Slide left or right to move the cursor",
+                      "Shft" to "Tap = capital once; double tap = CAPS lock",
+                      "Suggestions" to "Tap a word to use it; a red word is not in the list",
+                      "Clip" to "Clipboard history; ★ saves an item, ✕ removes a saved one"
+                  )
+                  val container = LinearLayout(this).apply {
+                      orientation = LinearLayout.VERTICAL; setPadding(14.dp, 6.dp, 14.dp, 10.dp)
+                      layoutParams = LinearLayout.LayoutParams(
+                          ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                  }
+                  items.forEach { (k, d) ->
+                      val s = SpannableString(k + "\n" + d)
+                      s.setSpan(ForegroundColorSpan(0xFF4FC3F7.toInt()), 0, k.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                      container.addView(TextView(this).apply {
+                          text = s; textSize = 14f; setTextColor(0xFFCCCCCC.toInt()); setPadding(0, 7.dp, 0, 7.dp)
+                      })
+                  }
+                  showOverlay("Guide", ScrollView(this).apply {
+                      layoutParams = ViewGroup.LayoutParams(
+                          ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                      addView(container)
+                  })
+              }
 
               // ── CLIPBOARD overlay ─────────────────────────────────────────────
 
@@ -853,57 +899,10 @@ jobs:
                   })
               }
 
-              // ── TOOLS overlay ─────────────────────────────────────────────────
-
-              private fun showToolsOverlay() {
-                  val toolsWidth = (resources.displayMetrics.widthPixels * 0.46).toInt()
-                  val itemH = 37.dp; val itemGap = 3.dp
-                  val actions = listOf(
-                      "Select All" to { doSelectAll(); Unit },
-                      "Cut"        to { currentInputConnection?.performContextMenuAction(android.R.id.cut); Unit },
-                      "Copy"       to { doCopy(); Unit },
-                      "Paste"      to { doPaste(); Unit },
-                      "Undo"       to { sendKey(KeyEvent.KEYCODE_Z, KeyEvent.META_CTRL_ON); Unit },
-                      "Redo"       to { sendKey(KeyEvent.KEYCODE_Z, KeyEvent.META_CTRL_ON or KeyEvent.META_SHIFT_ON); Unit }
-                  )
-                  val container = LinearLayout(this).apply {
-                      orientation = LinearLayout.VERTICAL; setPadding(5.dp, 5.dp, 5.dp, 5.dp)
-                      layoutParams = LinearLayout.LayoutParams(
-                          ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                  }
-                  actions.forEachIndexed { idx, (label, action) ->
-                      container.addView(TextView(this).apply {
-                          text = label; textSize = 16f; setTextColor(0xFFFFFFFF.toInt())
-                          gravity = Gravity.CENTER_VERTICAL; setPadding(14.dp, 0, 14.dp, 0)
-                          layoutParams = LinearLayout.LayoutParams(
-                              ViewGroup.LayoutParams.MATCH_PARENT, itemH
-                          ).apply { if (idx < actions.size - 1) bottomMargin = itemGap }
-                          setBackgroundResource(R.drawable.key_bg_selector)
-                          setOnTouchListener { v, e ->
-                              when (e.actionMasked) {
-                                  MotionEvent.ACTION_DOWN -> { (v as? TextView)?.apply { setBackgroundColor(0xFFFFFFFF.toInt()); setTextColor(0xFF000000.toInt()) }; true }
-                                  MotionEvent.ACTION_UP -> { (v as? TextView)?.apply { setBackgroundResource(R.drawable.key_bg_selector); setTextColor(0xFFFFFFFF.toInt()) }; action(); dismissOverlay(); true }
-                                  MotionEvent.ACTION_CANCEL -> { (v as? TextView)?.apply { setBackgroundResource(R.drawable.key_bg_selector); setTextColor(0xFFFFFFFF.toInt()) }; true }
-                                  else -> false
-                              }
-                          }
-                      })
-                  }
-                  showOverlay(
-                      title       = "Edit",
-                      content     = container,
-                      cardWidth   = toolsWidth,
-                      cardHeight  = ViewGroup.LayoutParams.WRAP_CONTENT,
-                      cardGravity = Gravity.END or Gravity.CENTER_VERTICAL,
-                      marginEnd   = 4.dp
-                  )
-              }
-
               // ── QWERTY ────────────────────────────────────────────────────────
 
               private fun buildQwerty(): View {
                   val v = layoutInflater.inflate(R.layout.qwerty, null)
-                  bottomRow = v.findViewById(R.id.row_bottom)
                   sugView1 = v.findViewById(R.id.sug1); sugView2 = v.findViewById(R.id.sug2); sugView3 = v.findViewById(R.id.sug3)
                   listOf(sugView1, sugView2, sugView3).forEach { sv ->
                       if (sv == null) return@forEach
@@ -920,8 +919,20 @@ jobs:
                   val letters = "qwertyuiopasdfghjklzxcvbnm"
                   val ids = listOf(R.id.kq,R.id.kw,R.id.ke,R.id.kr,R.id.kt,R.id.ky,R.id.ku,R.id.ki,R.id.ko,R.id.kp,R.id.ka,R.id.ks,R.id.kd,R.id.kf,R.id.kg,R.id.kh,R.id.kj,R.id.kk,R.id.kl,R.id.kz,R.id.kx,R.id.kc,R.id.kv,R.id.kb,R.id.kn,R.id.km)
                   ids.forEachIndexed { i, id -> setupKey(v.findViewById<TextView>(id), R.drawable.key_bg) { typeChar(letters[i]) } }
+
+                  // ── Numbers: 1 pulled down = start of text, 0 pulled down = end of text
                   val numIds = listOf(R.id.k1,R.id.k2,R.id.k3,R.id.k4,R.id.k5,R.id.k6,R.id.k7,R.id.k8,R.id.k9,R.id.k0)
-                  "1234567890".forEachIndexed { i, c -> val kc = KeyEvent.KEYCODE_0 + (c - '0'); setupKey(v.findViewById<TextView>(numIds[i]), R.drawable.key_bg) { sendKey(kc); clearSugs() } }
+                  "1234567890".forEachIndexed { i, c ->
+                      val kc = KeyEvent.KEYCODE_0 + (c - '0')
+                      val nv = v.findViewById<TextView>(numIds[i])
+                      val typeNum = { sendKey(kc); clearSugs() }
+                      when (c) {
+                          '1' -> setupPullKey(nv, nv, "Start", typeNum) { goStart() }
+                          '0' -> setupPullKey(nv, nv, "End", typeNum) { goEnd() }
+                          else -> setupKey(nv, R.drawable.key_bg) { typeNum() }
+                      }
+                  }
+
                   val shiftKey = v.findViewById<TextView>(R.id.btn_shift)
                   shiftKey.setTag(R.id.original_bg_tag, R.drawable.key_bg_dark)
                   shiftKey.setOnTouchListener { _, e ->
@@ -989,18 +1000,18 @@ jobs:
                   setupKey(v.findViewById<TextView>(R.id.btn_comma),  R.drawable.key_bg)        { sendKey(KeyEvent.KEYCODE_COMMA);  clearSugs() }
                   setupKey(v.findViewById<TextView>(R.id.btn_period), R.drawable.key_bg)        { sendKey(KeyEvent.KEYCODE_PERIOD); clearSugs() }
                   setupKey(v.findViewById<TextView>(R.id.btn_enter),  R.drawable.key_bg_action) { sendKey(KeyEvent.KEYCODE_ENTER);  clearSugs() }
+                  setupPanelKey(v.findViewById(R.id.btn_guide),     R.drawable.key_bg_dark) { showGuideOverlay() }
                   setupPanelKey(v.findViewById(R.id.btn_clipboard), R.drawable.key_bg_dark) { showClipboardOverlay() }
-                  setupPanelKey(v.findViewById(R.id.btn_tools),     R.drawable.key_bg_dark) { showToolsOverlay() }
                   setupPanelKey(v.findViewById(R.id.btn_emoji),     R.drawable.key_bg_dark) { showEmojiOverlay() }
                   setupPanelKey(v.findViewById(R.id.btn_symbols),   R.drawable.key_bg_dark) { showSymbolsOverlay() }
 
-                  // ── Pull-down shortcuts: a = Select all, c = Copy, v = Paste
+                  // ── Pull-down shortcuts (one row down): a = Select all, c = Copy, v = Paste
                   val keyA = v.findViewById<TextView>(R.id.ka); val keyL = v.findViewById<TextView>(R.id.kl)
                   val keyC = v.findViewById<TextView>(R.id.kc); val keyV = v.findViewById<TextView>(R.id.kv)
-                  setupPullKey(keyA, keyA, 'a', "Select all") { doSelectAll() }
-                  setupPullKey(v.findViewById<View>(R.id.asdf_spacer_left), keyA, 'a', "Select all") { doSelectAll() }
-                  setupPullKey(keyC, keyC, 'c', "Copy") { doCopy() }
-                  setupPullKey(keyV, keyV, 'v', "Paste") { doPaste() }
+                  setupPullKey(keyA, keyA, "Select all", { typeChar('a') }) { doSelectAll() }
+                  setupPullKey(v.findViewById<View>(R.id.asdf_spacer_left), keyA, "Select all", { typeChar('a') }) { doSelectAll() }
+                  setupPullKey(keyC, keyC, "Copy", { typeChar('c') }) { doCopy() }
+                  setupPullKey(keyV, keyV, "Paste", { typeChar('v') }) { doPaste() }
                   v.findViewById<View>(R.id.asdf_spacer_right)?.setOnTouchListener { _, e -> when (e.actionMasked) { MotionEvent.ACTION_DOWN -> { keyL?.let { pressKey(it) }; typeChar('l'); true }; MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { keyL?.let { releaseKey(it) }; true }; else -> true } }
                   return v
               }
@@ -1124,7 +1135,7 @@ jobs:
           android {
               namespace = "com.greyb.keyboard"; compileSdk = 36
               defaultConfig { applicationId = "com.greyb.keyboard"; minSdk = 26; targetSdk = 36; versionCode = ${BUILD_NUMBER}; versionName = "${BUILD_NUMBER}" }
-              signingConfigs { create("release") { storeFile = file("release.keystore"); storePassword = "greyb2024"; keyAlias = "greyb"; keyPassword = "greyb2024" } }
+              signingConfigs { create("release") { storeFile = file("release.keystore"); storeType = "pkcs12"; storePassword = "greyb2024"; keyAlias = "greyb"; keyPassword = "greyb2024" } }
               buildTypes { release { isMinifyEnabled = true; isShrinkResources = true; proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt")); signingConfig = signingConfigs.getByName("release") } }
               compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
               kotlinOptions { jvmTarget = "17" }
@@ -1139,15 +1150,6 @@ jobs:
           kotlin.code.style=official
           android.suppressUnsupportedCompileSdk=36
           ENDOFFILE
-
-      - name: Generate fixed keystore (if missing)
-        run: |
-          if [ ! -f app/release.keystore ]; then
-            keytool -genkey -v -keystore app/release.keystore -alias greyb -keyalg RSA -keysize 2048 -validity 10000 -storepass greyb2024 -keypass greyb2024 -dname "CN=GreyB, OU=GreyB, O=GreyB Keyboard, L=Test, S=Test, C=US"
-            echo "✅ New keystore created"
-          else
-            echo "✅ Using existing cached keystore"
-          fi
 
       - name: Generate launcher icons
         run: |
@@ -1194,8 +1196,11 @@ jobs:
           if [ -f "$APK_PATH" ]; then
               echo "✅ Release APK generated"
               echo "📦 APK size: $(ls -lh "$APK_PATH" | awk '{print $5}')"
-              BT_PATH=$(ls -d $ANDROID_HOME/build-tools/* 2>/dev/null | head -1)
-              if [ -n "$BT_PATH" ]; then $BT_PATH/apksigner verify --print-certs "$APK_PATH" 2>/dev/null || echo "⚠️ apksigner verify skipped"; fi
+              BT_PATH=$(ls -d $ANDROID_HOME/build-tools/* 2>/dev/null | sort -V | tail -1)
+              if [ -n "$BT_PATH" ]; then
+                $BT_PATH/apksigner verify --print-certs "$APK_PATH" || echo "⚠️ apksigner verify failed"
+                echo "👆 The SHA-256 digest above must be the SAME on every build (that is what makes updates work)"
+              fi
           else echo "❌ Release APK not found"; exit 1; fi
 
       - name: Bundle APK + source
@@ -1212,7 +1217,7 @@ jobs:
           Build:      #${{ github.run_number }}
           Commit:     ${{ github.sha }}
           Timestamp:  $(date -u '+%Y-%m-%d %H:%M:%S UTC')
-          Signed:     Yes (fixed key)
+          Signed:     Yes (fixed embedded key)
           APK Size:   ${APK_SIZE}
           Optimized:  Yes (ProGuard/R8 enabled)
           INFOEOF
