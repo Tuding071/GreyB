@@ -233,6 +233,22 @@ jobs:
           </vector>
           ENDOFFILE
 
+          cat > app/src/main/res/drawable/ic_recent.xml << 'ENDOFFILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFFFF" android:pathData="M13,3c-4.97,0 -9,4.03 -9,9L1,12l3.89,3.89 0.07,0.14L9,12L6,12c0,-3.87 3.13,-7 7,-7s7,3.13 7,7 -3.13,7 -7,7c-1.93,0 -3.68,-0.79 -4.94,-2.06l-1.42,1.42C8.27,19.99 10.51,21 13,21c4.97,0 9,-4.03 9,-9s-4.03,-9 -9,-9zM12,8v5l4.28,2.54 0.72,-1.21 -3.5,-2.08L13.5,8L12,8z"/>
+          </vector>
+          ENDOFFILE
+
+          cat > app/src/main/res/drawable/ic_saved.xml << 'ENDOFFILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFFFF" android:pathData="M12,17.27L18.18,21l-1.64,-7.03L22,9.24l-7.19,-0.61L12,2 9.19,8.63 2,9.24l5.46,4.73L5.82,21z"/>
+          </vector>
+          ENDOFFILE
+
           cat > app/src/main/res/color/clip_text_color.xml << 'ENDOFFILE'
           <?xml version="1.0" encoding="utf-8"?>
           <selector xmlns:android="http://schemas.android.com/apk/res/android">
@@ -413,6 +429,7 @@ jobs:
           import android.content.*
           import android.content.res.ColorStateList
           import android.graphics.Canvas
+          import android.graphics.drawable.ColorDrawable
           import android.graphics.drawable.Drawable
           import android.graphics.drawable.GradientDrawable
           import android.graphics.drawable.StateListDrawable
@@ -457,6 +474,8 @@ jobs:
               private lateinit var overlayFrame: FrameLayout
               private lateinit var overlayCard: LinearLayout
               private lateinit var overlayTitle: TextView
+              private lateinit var overlayHeaderLeft: LinearLayout
+              private var clipTab = 0
               private lateinit var overlayContentFrame: FrameLayout
               private var overlayCardWidth = 0
               private var clipboardContainer: LinearLayout? = null
@@ -481,8 +500,6 @@ jobs:
               private var sugView3: TextView? = null
 
               // ── Saved-item delete with Undo (real delete happens after 2 s) ────
-              private lateinit var undoPill: TextView
-              private var undoText: String? = null
               private val pendingDelete = mutableMapOf<String, Runnable>()
 
               override fun onCreate() { super.onCreate(); loadClipboard(); loadSavedItems(); loadRecentEmojis() }
@@ -606,9 +623,12 @@ jobs:
                       layoutParams = LinearLayout.LayoutParams(
                           ViewGroup.LayoutParams.MATCH_PARENT, 44.dp)
                   }
-                  header.addView(View(this).apply {
-                      layoutParams = LinearLayout.LayoutParams(44.dp, ViewGroup.LayoutParams.MATCH_PARENT)
-                  })
+                  overlayHeaderLeft = LinearLayout(this).apply {
+                      orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL
+                      minimumWidth = 44.dp; setPadding(6.dp, 0, 0, 0)
+                      layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                  }
+                  header.addView(overlayHeaderLeft)
                   overlayTitle = TextView(this).apply {
                       textSize = 15f; setTextColor(0xFFCCCCCC.toInt()); gravity = Gravity.CENTER
                       layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
@@ -638,20 +658,6 @@ jobs:
                   overlayFrame.addView(dim)
                   overlayFrame.addView(overlayCard)
 
-                  undoPill = TextView(this).apply {
-                      text = "Undo"; textSize = 15f; gravity = Gravity.CENTER
-                      setTextColor(ColorStateList(arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()),
-                          intArrayOf(0xFF000000.toInt(), 0xFFFFFFFF.toInt())))
-                      setPadding(28.dp, 9.dp, 28.dp, 9.dp); elevation = 20f
-                      background = pressBg(0xFF1565C0.toInt(), 0xFF4FC3F7.toInt(), false, 20.dp)
-                      layoutParams = FrameLayout.LayoutParams(
-                          ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
-                          gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; bottomMargin = 10.dp
-                      }
-                      visibility = View.GONE
-                      setOnClickListener { undoLast() }
-                  }
-                  overlayFrame.addView(undoPill)
               }
 
               private fun showOverlay(
@@ -662,8 +668,8 @@ jobs:
                   cardGravity: Int = Gravity.CENTER,
                   marginEnd: Int = 0
               ) {
-                  hideUndo()
                   overlayTitle.text = title
+                  overlayHeaderLeft.removeAllViews()
                   overlayContentFrame.removeAllViews()
                   val isWrap = (cardHeight == ViewGroup.LayoutParams.WRAP_CONTENT)
                   overlayContentFrame.layoutParams =
@@ -681,7 +687,7 @@ jobs:
                   overlayFrame.visibility = View.VISIBLE
               }
 
-              private fun dismissOverlay() { overlayFrame.visibility = View.GONE; hideUndo() }
+              private fun dismissOverlay() { overlayFrame.visibility = View.GONE }
 
               // Background that turns white while pressed (same press effect as the keys)
               private fun pressBg(normal: Int, stroke: Int, round: Boolean, radius: Int): StateListDrawable {
@@ -696,33 +702,28 @@ jobs:
               }
 
               // ── Delete with Undo ──────────────────────────────────────────────
-              // Tap ✕ → item disappears, Undo pill shows. The real delete runs 2 s later on
-              // the keyboard's own handler, so closing the popup or switching keys does NOT
-              // cancel it; only tapping Undo does. onDestroy flushes anything still waiting.
+              // ✕ turns that row's button into Undo. The real delete runs 2 s later on the
+              // keyboard's own handler, so closing the popup doesn't cancel it; only Undo does.
               private fun requestDelete(text: String) {
                   pendingDelete.remove(text)?.let { bsHandler.removeCallbacks(it) }
                   val r = Runnable { commitDelete(text) }
                   pendingDelete[text] = r
                   bsHandler.postDelayed(r, 2000)
-                  undoText = text
-                  undoPill.visibility = View.VISIBLE
                   refreshClipboardContent()
               }
-              private fun undoLast() {
-                  val t = undoText ?: return
-                  pendingDelete.remove(t)?.let { bsHandler.removeCallbacks(it) }
-                  hideUndo(); refreshClipboardContent()
+              private fun undoLast(text: String) {
+                  pendingDelete.remove(text)?.let { bsHandler.removeCallbacks(it) }
+                  refreshClipboardContent()
               }
-              private fun hideUndo() { undoText = null; if (::undoPill.isInitialized) undoPill.visibility = View.GONE }
               private fun commitDelete(text: String) {
                   pendingDelete.remove(text)
                   savedItems.remove(text); saveSavedItems()
-                  if (undoText == text) hideUndo()
+                  refreshClipboardContent()
               }
               private fun flushPendingDeletes() {
                   if (pendingDelete.isEmpty()) return
                   pendingDelete.keys.toList().forEach { k -> pendingDelete.remove(k)?.let { bsHandler.removeCallbacks(it) }; savedItems.remove(k) }
-                  saveSavedItems(); hideUndo()
+                  saveSavedItems()
               }
 
               // ── Key helpers ───────────────────────────────────────────────────
@@ -846,7 +847,7 @@ jobs:
                       "Space: slide" to "Slide left or right to move the cursor",
                       "Shift arrow" to "Tap = capital once; double tap = CAPS lock (arrow gets a bar)",
                       "Suggestions" to "Tap a word to use it; a red word is not in the list",
-                      "Clipboard key" to "Shows your latest copy; ★ saves it, the circled ✕ removes a saved item (Undo shows for 2 seconds)"
+                      "Clipboard key" to "Two tabs: Recent (latest copy, Save pill keeps it) and Saved (✕ pill removes an item; Undo shows for 2 seconds)"
                   )
                   val container = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL; setPadding(14.dp, 6.dp, 14.dp, 10.dp)
@@ -875,79 +876,105 @@ jobs:
                   if (!clip.isNullOrEmpty()) addToClipboard(clip)
                   val container = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL
-                      layoutParams = LinearLayout.LayoutParams(
+                      layoutParams = FrameLayout.LayoutParams(
                           ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                   }
                   clipboardContainer = container
-                  refreshClipboardContent()
-                  showOverlay("Clipboard", ScrollView(this).apply {
+                  showOverlay("Recent", ScrollView(this).apply {
                       layoutParams = ViewGroup.LayoutParams(
                           ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                       addView(container)
                   })
+                  refreshClipboardContent()
+              }
+
+              private fun buildClipTabs() {
+                  overlayHeaderLeft.removeAllViews()
+                  fun tab(icon: Int, idx: Int) {
+                      val active = clipTab == idx
+                      overlayHeaderLeft.addView(IconKey(this, null).apply {
+                          setIcon(icon)
+                          setTextColor(ColorStateList(arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()),
+                              intArrayOf(0xFF000000.toInt(), if (active) 0xFF000000.toInt() else 0xFFCCCCCC.toInt())))
+                          background = if (active) pressBg(0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt(), false, 16.dp)
+                                       else pressBg(0xFF2A2A2A.toInt(), 0xFF555555.toInt(), false, 16.dp)
+                          layoutParams = LinearLayout.LayoutParams(42.dp, 32.dp).apply { marginEnd = 6.dp }
+                          setOnClickListener { if (clipTab != idx) { clipTab = idx; refreshClipboardContent() } }
+                      })
+                  }
+                  tab(R.drawable.ic_recent, 0)
+                  tab(R.drawable.ic_saved, 1)
+                  overlayTitle.text = if (clipTab == 0) "Recent" else "Saved"
               }
 
               private fun refreshClipboardContent() {
                   val container = clipboardContainer ?: return
+                  if (overlayFrame.visibility != View.VISIBLE || !container.isAttachedToWindow) return
+                  buildClipTabs()
                   container.removeAllViews()
 
-                  fun sectionLabel(t: String) = container.addView(TextView(this).apply {
-                      text = t; textSize = 13f; setTextColor(0xFF4FC3F7.toInt())
-                      setPadding(12.dp, 10.dp, 12.dp, 4.dp)
-                      layoutParams = LinearLayout.LayoutParams(
-                          ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                  })
+                  fun pill(label: String, fill: Int, stroke: Int, textColor: Int, onClick: () -> Unit) = TextView(this).apply {
+                      text = label; textSize = 13f; gravity = Gravity.CENTER
+                      setTextColor(ColorStateList(arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()),
+                          intArrayOf(0xFF000000.toInt(), textColor)))
+                      background = pressBg(fill, stroke, false, 15.dp)
+                      layoutParams = LinearLayout.LayoutParams(58.dp, 30.dp).apply { marginStart = 8.dp }
+                      setOnClickListener { onClick() }
+                  }
 
                   fun clipRow(text: String, isRecent: Boolean) {
-                      val displayText = if (text.length > 80) text.take(80) + "…" else text
+                      val rowBg = StateListDrawable().apply {
+                          addState(intArrayOf(android.R.attr.state_pressed), ColorDrawable(0xFFFFFFFF.toInt()))
+                          addState(intArrayOf(), ColorDrawable(0x00000000))
+                      }
                       val row = LinearLayout(this).apply {
-                          orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(12.dp, 10.dp, 8.dp, 10.dp)
+                          orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(14.dp, 9.dp, 10.dp, 9.dp)
                           layoutParams = LinearLayout.LayoutParams(
-                              ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
-                          ).apply { bottomMargin = 2.dp }
-                          setBackgroundResource(R.drawable.key_bg_selector)
+                              ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                          background = rowBg
                           isClickable = true; isFocusable = true
                           setOnClickListener { commitText(text); dismissOverlay() }
                       }
                       row.addView(TextView(this).apply {
-                          this.text = displayText; textSize = 16f; setTextColor(0xFFCCCCCC.toInt())
-                          maxLines = 1; ellipsize = android.text.TextUtils.TruncateAt.END
+                          this.text = text; textSize = 15f
+                          setTextColor(ColorStateList(arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()),
+                              intArrayOf(0xFF000000.toInt(), 0xFFCCCCCC.toInt())))
+                          duplicateParentState = true
+                          maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END
                           layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                       })
                       if (isRecent) {
-                          row.addView(TextView(this).apply {
-                              this.text = "★"; textSize = 16f; setTextColor(0xFF666666.toInt()); setPadding(8.dp, 0, 4.dp, 0)
-                              setOnClickListener {
-                                  if (!savedItems.contains(text)) {
-                                      savedItems.add(0, text)
-                                      if (savedItems.size > MAX_SAVED) savedItems.removeAt(savedItems.size - 1)
-                                      saveSavedItems()
-                                  }
-                                  setTextColor(0xFF4FC3F7.toInt())
-                                  bsHandler.postDelayed({ setTextColor(0xFF666666.toInt()) }, 800)
+                          val already = savedItems.contains(text)
+                          val btn = pill(if (already) "Saved" else "Save", 0xFF3A3A3A.toInt(), if (already) 0xFF4FC3F7.toInt() else 0xFF666666.toInt(),
+                              if (already) 0xFF4FC3F7.toInt() else 0xFFCCCCCC.toInt()) {}
+                          btn.setOnClickListener {
+                              if (!savedItems.contains(text)) {
+                                  savedItems.add(0, text)
+                                  if (savedItems.size > MAX_SAVED) savedItems.removeAt(savedItems.size - 1)
+                                  saveSavedItems()
                               }
-                          })
+                              refreshClipboardContent()
+                          }
+                          row.addView(btn)
+                      } else if (pendingDelete.containsKey(text)) {
+                          row.addView(pill("Undo", 0xFF1565C0.toInt(), 0xFF4FC3F7.toInt(), 0xFFFFFFFF.toInt()) { undoLast(text) })
                       } else {
-                          row.addView(TextView(this).apply {
-                              this.text = "✕"; textSize = 14f; gravity = Gravity.CENTER
-                              setTextColor(ColorStateList(arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()),
-                                  intArrayOf(0xFF000000.toInt(), 0xFFCCCCCC.toInt())))
-                              background = pressBg(0xFF3A3A3A.toInt(), 0xFF666666.toInt(), true, 0)
-                              layoutParams = LinearLayout.LayoutParams(30.dp, 30.dp).apply { marginStart = 6.dp }
-                              setOnClickListener { requestDelete(text) }
-                          })
+                          row.addView(pill("✕", 0xFF3A3A3A.toInt(), 0xFF666666.toInt(), 0xFFCCCCCC.toInt()) { requestDelete(text) })
                       }
                       container.addView(row)
+                      container.addView(View(this).apply {
+                          setBackgroundColor(0xFF3D3D3D.toInt())
+                          layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 1)
+                      })
                   }
 
-                  val recentList = clipboardItems.take(1)
-                  val visibleSaved = savedItems.filter { !pendingDelete.containsKey(it) }
-                  if (recentList.isNotEmpty()) { sectionLabel("🕒 Recent"); recentList.forEach { clipRow(it, true) } }
-                  if (visibleSaved.isNotEmpty()) { sectionLabel("★ Saved"); visibleSaved.forEach { clipRow(it, false) } }
-                  if (recentList.isEmpty() && visibleSaved.isEmpty()) {
+                  val list = if (clipTab == 0) clipboardItems.take(1) else savedItems.toList()
+                  list.forEach { clipRow(it, clipTab == 0) }
+                  if (list.isEmpty()) {
                       container.addView(TextView(this).apply {
-                          text = "Clipboard is empty"; textSize = 15f; setTextColor(0xFF888888.toInt())
-                          gravity = Gravity.CENTER; setPadding(0, 40.dp, 0, 0)
+                          text = if (clipTab == 0) "Nothing copied yet" else "No saved items - tap Save on a recent item"
+                          textSize = 15f; setTextColor(0xFF888888.toInt())
+                          gravity = Gravity.CENTER; setPadding(16.dp, 40.dp, 16.dp, 0)
                           layoutParams = LinearLayout.LayoutParams(
                               ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                       })
