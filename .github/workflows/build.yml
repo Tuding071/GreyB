@@ -475,6 +475,7 @@ jobs:
               private lateinit var overlayCard: LinearLayout
               private lateinit var overlayTitle: TextView
               private lateinit var overlayHeaderLeft: LinearLayout
+              private lateinit var overlayHeaderSpacer: View
               private var clipTab = 0
               private lateinit var overlayContentFrame: FrameLayout
               private var overlayCardWidth = 0
@@ -634,6 +635,8 @@ jobs:
                       layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f)
                   }
                   header.addView(overlayTitle)
+                  overlayHeaderSpacer = View(this).apply { layoutParams = LinearLayout.LayoutParams(0, 1) }
+                  header.addView(overlayHeaderSpacer)
                   header.addView(TextView(this).apply {
                       text = "✕"; textSize = 20f; setTextColor(0xFFAAAAAA.toInt()); gravity = Gravity.CENTER
                       layoutParams = LinearLayout.LayoutParams(44.dp, ViewGroup.LayoutParams.MATCH_PARENT)
@@ -670,6 +673,7 @@ jobs:
               ) {
                   overlayTitle.text = title
                   overlayHeaderLeft.removeAllViews()
+                  overlayHeaderSpacer.layoutParams = LinearLayout.LayoutParams(0, 1)
                   overlayContentFrame.removeAllViews()
                   val isWrap = (cardHeight == ViewGroup.LayoutParams.WRAP_CONTENT)
                   overlayContentFrame.layoutParams =
@@ -843,6 +847,7 @@ jobs:
                       "Pull  1  down one row" to "Cursor to the very beginning of the text",
                       "Pull  0  down one row" to "Cursor to the very end of the text",
                       "Backspace key: swipe left" to "Highlights characters as you swipe; swipe back right to unselect; lift your finger to delete them",
+                      "Clip key: swipe left or right" to "Selects characters in that direction (swipe back to unselect); lift your finger to copy",
                       "Backspace key: tap / hold" to "Tap deletes one character; hold repeats",
                       "Space: slide" to "Slide left or right to move the cursor",
                       "Shift arrow" to "Tap = capital once; double tap = CAPS lock (arrow gets a bar)",
@@ -880,7 +885,7 @@ jobs:
                           ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                   }
                   clipboardContainer = container
-                  showOverlay("Recent", ScrollView(this).apply {
+                  showOverlay("Clipboard", ScrollView(this).apply {
                       layoutParams = ViewGroup.LayoutParams(
                           ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                       addView(container)
@@ -904,7 +909,9 @@ jobs:
                   }
                   tab(R.drawable.ic_recent, 0)
                   tab(R.drawable.ic_saved, 1)
-                  overlayTitle.text = if (clipTab == 0) "Recent" else "Saved"
+                  overlayTitle.text = "Clipboard"
+                  // left side = 6 + 2*(42+6) = 102dp, right ✕ = 44dp -> spacer 58dp keeps the title centered
+                  overlayHeaderSpacer.layoutParams = LinearLayout.LayoutParams(58.dp, 1)
               }
 
               private fun refreshClipboardContent() {
@@ -936,7 +943,7 @@ jobs:
                           setOnClickListener { commitText(text); dismissOverlay() }
                       }
                       row.addView(TextView(this).apply {
-                          this.text = text; textSize = 15f
+                          this.text = if (text.length > 160) text.take(160) + "…" else text; textSize = 15f
                           setTextColor(ColorStateList(arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()),
                               intArrayOf(0xFF000000.toInt(), 0xFFCCCCCC.toInt())))
                           setDuplicateParentStateEnabled(true)
@@ -1163,7 +1170,44 @@ jobs:
                   setupKey(v.findViewById<TextView>(R.id.btn_period), R.drawable.key_bg)        { sendKey(KeyEvent.KEYCODE_PERIOD); clearSugs() }
                   setupKey(v.findViewById<TextView>(R.id.btn_enter),  R.drawable.key_bg_action) { sendKey(KeyEvent.KEYCODE_ENTER);  clearSugs() }
                   setupPanelKey(v.findViewById(R.id.btn_guide),     R.drawable.key_bg_dark) { showGuideOverlay() }
-                  setupPanelKey(v.findViewById(R.id.btn_clipboard), R.drawable.key_bg_dark) { showClipboardOverlay() }
+                  // ── Clip key: tap = open clipboard; swipe left/right = select (text keeps its order), copy on lift
+                  val clipKey = v.findViewById<TextView>(R.id.btn_clipboard)
+                  clipKey.setTag(R.id.original_bg_tag, R.drawable.key_bg_dark)
+                  var cx = 0f; var cDrag = false; var cAnchor = 0; var cLen = 0; var cSel = 0
+                  clipKey.setOnTouchListener { _, e ->
+                      when (e.actionMasked) {
+                          MotionEvent.ACTION_DOWN -> { pressKey(clipKey); cx = e.x; cDrag = false; cSel = 0; true }
+                          MotionEvent.ACTION_MOVE -> {
+                              val d = e.x - cx
+                              if (!cDrag && abs(d) >= BDT) {
+                                  val ext = currentInputConnection?.getExtractedText(ExtractedTextRequest().apply { token = 0; flags = 0 }, 0)
+                                  if (ext != null) { cAnchor = ext.startOffset + ext.selectionEnd; cLen = ext.startOffset + (ext.text?.length ?: 0); cDrag = true }
+                              }
+                              if (cDrag) {
+                                  val n = if (abs(d) >= BDT) 1 + ((abs(d) - BDT) / BCI).toInt() else 0
+                                  val sel = if (d < 0) minOf(n, cAnchor) else minOf(n, cLen - cAnchor)
+                                  val signed = if (d < 0) -sel else sel
+                                  if (signed != cSel) {
+                                      cSel = signed
+                                      if (signed < 0) currentInputConnection?.setSelection(cAnchor + signed, cAnchor)
+                                      else currentInputConnection?.setSelection(cAnchor, cAnchor + signed)
+                                  }
+                              }
+                              true
+                          }
+                          MotionEvent.ACTION_UP -> {
+                              releaseKey(clipKey)
+                              if (cDrag) { if (cSel != 0) doCopy() } else showClipboardOverlay()
+                              cDrag = false; cSel = 0; true
+                          }
+                          MotionEvent.ACTION_CANCEL -> {
+                              releaseKey(clipKey)
+                              if (cDrag && cSel != 0) currentInputConnection?.setSelection(cAnchor, cAnchor)
+                              cDrag = false; cSel = 0; true
+                          }
+                          else -> true
+                      }
+                  }
                   setupPanelKey(v.findViewById(R.id.btn_emoji),     R.drawable.key_bg_dark) { showEmojiOverlay() }
                   setupPanelKey(v.findViewById(R.id.btn_symbols),   R.drawable.key_bg_dark) { showSymbolsOverlay() }
 
