@@ -939,7 +939,7 @@ jobs:
                           this.text = text; textSize = 15f
                           setTextColor(ColorStateList(arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()),
                               intArrayOf(0xFF000000.toInt(), 0xFFCCCCCC.toInt())))
-                          duplicateParentState = true
+                          setDuplicateParentStateEnabled(true)
                           maxLines = 2; ellipsize = android.text.TextUtils.TruncateAt.END
                           layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
                       })
