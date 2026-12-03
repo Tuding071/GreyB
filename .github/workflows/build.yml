@@ -775,30 +775,53 @@ jobs:
 
               // Key that does onTap on a plain tap (on lift), or runs `action` when pulled
               // down to the NEXT ROW (finger passes the bottom edge of the key's own row).
-              private fun setupPullKey(view: View, keyView: TextView, label: String, onTap: () -> Unit, action: () -> Unit) {
+              private fun setupPullKey(view: View, keyView: TextView, label: String, onTap: () -> Unit, action: () -> Unit, swipeCopy: Boolean = false) {
                   keyView.setTag(R.id.original_bg_tag, R.drawable.key_bg)
                   var startY = 0f; var rowBottom = 0f; var pulling = false
+                  var startX = 0f; var sDrag = false; var sAnchor = 0; var sLen = 0; var sSel = 0
+                  val SDT = 50.dp.toFloat(); val SCI = 20.dp.toFloat()
                   val showAt = 12.dp.toFloat()
                   view.setOnTouchListener { _, e ->
                       when (e.actionMasked) {
                           MotionEvent.ACTION_DOWN -> {
-                              pressKey(keyView); startY = e.rawY; pulling = false
+                              pressKey(keyView); startY = e.rawY; startX = e.rawX; pulling = false; sDrag = false; sSel = 0
                               val l = IntArray(2); keyView.getLocationOnScreen(l)
                               rowBottom = (l[1] + keyView.height).toFloat(); true
                           }
                           MotionEvent.ACTION_MOVE -> {
-                              if (!pulling && e.rawY - startY > showAt) { pulling = true; showPullHint(keyView, label) }
+                              if (swipeCopy && !pulling) {
+                                  val d = e.rawX - startX
+                                  if (!sDrag && abs(d) >= SDT) {
+                                      val ext = currentInputConnection?.getExtractedText(ExtractedTextRequest().apply { token = 0; flags = 0 }, 0)
+                                      if (ext != null) { sAnchor = ext.startOffset + ext.selectionEnd; sLen = ext.startOffset + (ext.text?.length ?: 0); sDrag = true }
+                                  }
+                                  if (sDrag) {
+                                      val n = if (abs(d) >= SDT) 1 + ((abs(d) - SDT) / SCI).toInt() else 0
+                                      val signed = if (d < 0) -minOf(n, sAnchor) else minOf(n, sLen - sAnchor)
+                                      if (signed != sSel) {
+                                          sSel = signed
+                                          if (signed < 0) currentInputConnection?.setSelection(sAnchor + signed, sAnchor)
+                                          else currentInputConnection?.setSelection(sAnchor, sAnchor + signed)
+                                      }
+                                  }
+                              }
+                              if (!sDrag && !pulling && e.rawY - startY > showAt) { pulling = true; showPullHint(keyView, label) }
                               if (pulling) setPullArmed(e.rawY >= rowBottom)
                               true
                           }
                           MotionEvent.ACTION_UP -> {
                               releaseKey(keyView)
+                              if (sDrag) { if (sSel != 0) doCopy(); sDrag = false; sSel = 0; hidePullHint(); pulling = false; return@setOnTouchListener true }
                               val armed = pulling && e.rawY >= rowBottom
                               hidePullHint()
                               if (armed) action() else if (!pulling) onTap()
                               pulling = false; true
                           }
-                          MotionEvent.ACTION_CANCEL -> { releaseKey(keyView); hidePullHint(); pulling = false; true }
+                          MotionEvent.ACTION_CANCEL -> {
+                              releaseKey(keyView); hidePullHint(); pulling = false
+                              if (sDrag && sSel != 0) currentInputConnection?.setSelection(sAnchor, sAnchor)
+                              sDrag = false; sSel = 0; true
+                          }
                           else -> true
                       }
                   }
@@ -847,7 +870,7 @@ jobs:
                       "Pull  1  down one row" to "Cursor to the very beginning of the text",
                       "Pull  0  down one row" to "Cursor to the very end of the text",
                       "Backspace key: swipe left" to "Highlights characters as you swipe; swipe back right to unselect; lift your finger to delete them",
-                      "Clip key: swipe left or right" to "Selects characters in that direction (swipe back to unselect); lift your finger to copy",
+                      "c key: swipe left or right" to "Selects characters in that direction (swipe back to unselect); lift your finger to copy",
                       "Backspace key: tap / hold" to "Tap deletes one character; hold repeats",
                       "Space: slide" to "Slide left or right to move the cursor",
                       "Shift arrow" to "Tap = capital once; double tap = CAPS lock (arrow gets a bar)",
@@ -1170,44 +1193,7 @@ jobs:
                   setupKey(v.findViewById<TextView>(R.id.btn_period), R.drawable.key_bg)        { sendKey(KeyEvent.KEYCODE_PERIOD); clearSugs() }
                   setupKey(v.findViewById<TextView>(R.id.btn_enter),  R.drawable.key_bg_action) { sendKey(KeyEvent.KEYCODE_ENTER);  clearSugs() }
                   setupPanelKey(v.findViewById(R.id.btn_guide),     R.drawable.key_bg_dark) { showGuideOverlay() }
-                  // ── Clip key: tap = open clipboard; swipe left/right = select (text keeps its order), copy on lift
-                  val clipKey = v.findViewById<TextView>(R.id.btn_clipboard)
-                  clipKey.setTag(R.id.original_bg_tag, R.drawable.key_bg_dark)
-                  var cx = 0f; var cDrag = false; var cAnchor = 0; var cLen = 0; var cSel = 0
-                  clipKey.setOnTouchListener { _, e ->
-                      when (e.actionMasked) {
-                          MotionEvent.ACTION_DOWN -> { pressKey(clipKey); cx = e.x; cDrag = false; cSel = 0; true }
-                          MotionEvent.ACTION_MOVE -> {
-                              val d = e.x - cx
-                              if (!cDrag && abs(d) >= BDT) {
-                                  val ext = currentInputConnection?.getExtractedText(ExtractedTextRequest().apply { token = 0; flags = 0 }, 0)
-                                  if (ext != null) { cAnchor = ext.startOffset + ext.selectionEnd; cLen = ext.startOffset + (ext.text?.length ?: 0); cDrag = true }
-                              }
-                              if (cDrag) {
-                                  val n = if (abs(d) >= BDT) 1 + ((abs(d) - BDT) / BCI).toInt() else 0
-                                  val sel = if (d < 0) minOf(n, cAnchor) else minOf(n, cLen - cAnchor)
-                                  val signed = if (d < 0) -sel else sel
-                                  if (signed != cSel) {
-                                      cSel = signed
-                                      if (signed < 0) currentInputConnection?.setSelection(cAnchor + signed, cAnchor)
-                                      else currentInputConnection?.setSelection(cAnchor, cAnchor + signed)
-                                  }
-                              }
-                              true
-                          }
-                          MotionEvent.ACTION_UP -> {
-                              releaseKey(clipKey)
-                              if (cDrag) { if (cSel != 0) doCopy() } else showClipboardOverlay()
-                              cDrag = false; cSel = 0; true
-                          }
-                          MotionEvent.ACTION_CANCEL -> {
-                              releaseKey(clipKey)
-                              if (cDrag && cSel != 0) currentInputConnection?.setSelection(cAnchor, cAnchor)
-                              cDrag = false; cSel = 0; true
-                          }
-                          else -> true
-                      }
-                  }
+                  setupPanelKey(v.findViewById(R.id.btn_clipboard), R.drawable.key_bg_dark) { showClipboardOverlay() }
                   setupPanelKey(v.findViewById(R.id.btn_emoji),     R.drawable.key_bg_dark) { showEmojiOverlay() }
                   setupPanelKey(v.findViewById(R.id.btn_symbols),   R.drawable.key_bg_dark) { showSymbolsOverlay() }
 
@@ -1216,7 +1202,7 @@ jobs:
                   val keyC = v.findViewById<TextView>(R.id.kc); val keyV = v.findViewById<TextView>(R.id.kv)
                   setupPullKey(keyA, keyA, "Select all", { typeChar('a') }) { doSelectAll() }
                   setupPullKey(v.findViewById<View>(R.id.asdf_spacer_left), keyA, "Select all", { typeChar('a') }) { doSelectAll() }
-                  setupPullKey(keyC, keyC, "Copy", { typeChar('c') }) { doCopy() }
+                  setupPullKey(keyC, keyC, "Copy", { typeChar('c') }, { doCopy() }, true)
                   setupPullKey(keyV, keyV, "Paste", { typeChar('v') }) { doPaste() }
                   v.findViewById<View>(R.id.asdf_spacer_right)?.setOnTouchListener { _, e -> when (e.actionMasked) { MotionEvent.ACTION_DOWN -> { keyL?.let { pressKey(it) }; typeChar('l'); true }; MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { keyL?.let { releaseKey(it) }; true }; else -> true } }
                   return v
