@@ -775,7 +775,7 @@ jobs:
 
               // Key that does onTap on a plain tap (on lift), or runs `action` when pulled
               // down to the NEXT ROW (finger passes the bottom edge of the key's own row).
-              private fun setupPullKey(view: View, keyView: TextView, label: String, onTap: () -> Unit, action: () -> Unit, swipeCopy: Boolean = false) {
+              private fun setupPullKey(view: View, keyView: TextView, label: String, onTap: () -> Unit, swipeCopy: Boolean = false, action: () -> Unit) {
                   keyView.setTag(R.id.original_bg_tag, R.drawable.key_bg)
                   var startY = 0f; var rowBottom = 0f; var pulling = false
                   var startX = 0f; var sDrag = false; var sAnchor = 0; var sLen = 0; var sSel = 0
@@ -1202,7 +1202,7 @@ jobs:
                   val keyC = v.findViewById<TextView>(R.id.kc); val keyV = v.findViewById<TextView>(R.id.kv)
                   setupPullKey(keyA, keyA, "Select all", { typeChar('a') }) { doSelectAll() }
                   setupPullKey(v.findViewById<View>(R.id.asdf_spacer_left), keyA, "Select all", { typeChar('a') }) { doSelectAll() }
-                  setupPullKey(keyC, keyC, "Copy", { typeChar('c') }, { doCopy() }, true)
+                  setupPullKey(keyC, keyC, "Copy", { typeChar('c') }, true) { doCopy() }
                   setupPullKey(keyV, keyV, "Paste", { typeChar('v') }) { doPaste() }
                   v.findViewById<View>(R.id.asdf_spacer_right)?.setOnTouchListener { _, e -> when (e.actionMasked) { MotionEvent.ACTION_DOWN -> { keyL?.let { pressKey(it) }; typeChar('l'); true }; MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { keyL?.let { releaseKey(it) }; true }; else -> true } }
                   return v
