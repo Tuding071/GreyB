@@ -169,6 +169,70 @@ jobs:
           </selector>
           ENDOFFILE
 
+          cat > app/src/main/res/drawable/ic_guide.xml << 'ENDOFFILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFFFF" android:pathData="M11,18h2v-2h-2v2zM12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2zM12,20c-4.41,0 -8,-3.59 -8,-8s3.59,-8 8,-8 8,3.59 8,8 -3.59,8 -8,8zM12,6c-2.21,0 -4,1.79 -4,4h2c0,-1.1 0.9,-2 2,-2s2,0.9 2,2c0,2 -3,1.75 -3,5h2c0,-2.25 3,-2.5 3,-5 0,-2.21 -1.79,-4 -4,-4z"/>
+          </vector>
+          ENDOFFILE
+
+          cat > app/src/main/res/drawable/ic_clip.xml << 'ENDOFFILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFFFF" android:pathData="M19,2h-4.18C14.4,0.84 13.3,0 12,0c-1.3,0 -2.4,0.84 -2.82,2L5,2c-1.1,0 -2,0.9 -2,2v16c0,1.1 0.9,2 2,2h14c1.1,0 2,-0.9 2,-2L21,4c0,-1.1 -0.9,-2 -2,-2zM12,2c0.55,0 1,0.45 1,1s-0.45,1 -1,1 -1,-0.45 -1,-1 0.45,-1 1,-1zM19,20L5,20L5,4h2v3h10L17,4h2v16z"/>
+          </vector>
+          ENDOFFILE
+
+          cat > app/src/main/res/drawable/ic_shift.xml << 'ENDOFFILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFFFF" android:pathData="M12,3l-9,9h5.5v9h7v-9H21z"/>
+          </vector>
+          ENDOFFILE
+
+          cat > app/src/main/res/drawable/ic_shift_lock.xml << 'ENDOFFILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFFFF" android:pathData="M12,2l-9,9h5.5v7h7v-7H21zM8.5,20h7v2h-7z"/>
+          </vector>
+          ENDOFFILE
+
+          cat > app/src/main/res/drawable/ic_backspace.xml << 'ENDOFFILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFFFF" android:pathData="M22,3L7,3c-0.69,0 -1.23,0.35 -1.59,0.88L0,12l5.41,8.11c0.36,0.53 0.9,0.89 1.59,0.89h15c1.1,0 2,-0.9 2,-2L24,5c0,-1.1 -0.9,-2 -2,-2zM19,15.59L17.59,17 14,13.41 10.41,17 9,15.59 12.59,12 9,8.41 10.41,7 14,10.59 17.59,7 19,8.41 15.41,12 19,15.59z"/>
+          </vector>
+          ENDOFFILE
+
+          cat > app/src/main/res/drawable/ic_symbols.xml << 'ENDOFFILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFFFF" android:pathData="M9,3h2v18H9zM13,3h2v18h-2zM3,9h18v2H3zM3,13h18v2H3z"/>
+          </vector>
+          ENDOFFILE
+
+          cat > app/src/main/res/drawable/ic_emoji.xml << 'ENDOFFILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFFFF" android:pathData="M11.99,2C6.47,2 2,6.48 2,12s4.47,10 9.99,10C17.52,22 22,17.52 22,12S17.52,2 11.99,2zM12,20c-4.42,0 -8,-3.58 -8,-8s3.58,-8 8,-8 8,3.58 8,8 -3.58,8 -8,8zM15.5,11c0.83,0 1.5,-0.67 1.5,-1.5S16.33,8 15.5,8 14,8.67 14,9.5s0.67,1.5 1.5,1.5zM8.5,11c0.83,0 1.5,-0.67 1.5,-1.5S9.33,8 8.5,8 7,8.67 7,9.5 7.67,11 8.5,11zM12,17.5c2.33,0 4.31,-1.46 5.11,-3.5L6.89,14c0.8,2.04 2.78,3.5 5.11,3.5z"/>
+          </vector>
+          ENDOFFILE
+
+          cat > app/src/main/res/drawable/ic_enter.xml << 'ENDOFFILE'
+          <?xml version="1.0" encoding="utf-8"?>
+          <vector xmlns:android="http://schemas.android.com/apk/res/android"
+              android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+              <path android:fillColor="#FFFFFFFF" android:pathData="M19,7v4H5.83l3.58,-3.59L8,6l-6,6 6,6 1.41,-1.41L5.83,13H21V7z"/>
+          </vector>
+          ENDOFFILE
+
           cat > app/src/main/res/color/clip_text_color.xml << 'ENDOFFILE'
           <?xml version="1.0" encoding="utf-8"?>
           <selector xmlns:android="http://schemas.android.com/apk/res/android">
@@ -219,9 +283,8 @@ jobs:
               <LinearLayout android:layout_width="match_parent" android:layout_height="55dp"
                   android:orientation="horizontal" android:gravity="center_vertical"
                   android:paddingStart="3dp" android:paddingEnd="3dp">
-                  <TextView android:id="@+id/btn_guide" android:layout_width="42dp"
-                      android:layout_height="match_parent" android:gravity="center" android:text="?"
-                      android:textColor="#ffffff" android:textSize="18sp" android:background="@drawable/key_bg_dark"/>
+                  <com.greyb.keyboard.IconKey android:id="@+id/btn_guide" android:layout_width="42dp"
+                      android:layout_height="match_parent" android:textColor="#ffffff" android:background="@drawable/key_bg_dark"/>
                   <LinearLayout android:layout_width="0dp" android:layout_height="match_parent"
                       android:layout_weight="1" android:orientation="horizontal" android:gravity="center_vertical">
                       <TextView android:id="@+id/sug2" android:layout_width="0dp" android:layout_height="match_parent"
@@ -236,9 +299,8 @@ jobs:
                           android:layout_weight="1" android:gravity="center" android:background="@drawable/sug_bg"
                           android:textColor="#ffffff" android:textSize="18sp" android:paddingStart="3dp" android:paddingEnd="3dp"/>
                   </LinearLayout>
-                  <TextView android:id="@+id/btn_clipboard" android:layout_width="42dp"
-                      android:layout_height="match_parent" android:gravity="center" android:text="Clip"
-                      android:textColor="#ffffff" android:textSize="13sp" android:background="@drawable/key_bg_dark"/>
+                  <com.greyb.keyboard.IconKey android:id="@+id/btn_clipboard" android:layout_width="42dp"
+                      android:layout_height="match_parent" android:textColor="#ffffff" android:background="@drawable/key_bg_dark"/>
               </LinearLayout>
 
               <LinearLayout android:layout_width="match_parent" android:layout_height="55dp"
@@ -286,7 +348,7 @@ jobs:
 
               <LinearLayout android:layout_width="match_parent" android:layout_height="55dp"
                   android:orientation="horizontal" android:paddingStart="3dp" android:paddingEnd="3dp">
-                  <TextView android:id="@+id/btn_shift" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.5" android:gravity="center" android:text="Shft" android:textColor="#fff" android:textSize="14sp" android:background="@drawable/key_bg_dark"/>
+                  <com.greyb.keyboard.IconKey android:id="@+id/btn_shift" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.5" android:textColor="#fff" android:background="@drawable/key_bg_dark"/>
                   <TextView android:id="@+id/kz" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="z" android:textColor="#fff" android:textSize="24sp" android:background="@drawable/key_bg"/>
                   <TextView android:id="@+id/kx" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="x" android:textColor="#fff" android:textSize="24sp" android:background="@drawable/key_bg"/>
                   <TextView android:id="@+id/kc" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="c" android:textColor="#fff" android:textSize="24sp" android:background="@drawable/key_bg"/>
@@ -294,17 +356,17 @@ jobs:
                   <TextView android:id="@+id/kb" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="b" android:textColor="#fff" android:textSize="24sp" android:background="@drawable/key_bg"/>
                   <TextView android:id="@+id/kn" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="n" android:textColor="#fff" android:textSize="24sp" android:background="@drawable/key_bg"/>
                   <TextView android:id="@+id/km" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="m" android:textColor="#fff" android:textSize="24sp" android:background="@drawable/key_bg"/>
-                  <TextView android:id="@+id/btn_backspace" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.5" android:gravity="center" android:text="Del" android:textColor="#fff" android:textSize="14sp" android:background="@drawable/key_bg_dark"/>
+                  <com.greyb.keyboard.IconKey android:id="@+id/btn_backspace" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.5" android:textColor="#fff" android:background="@drawable/key_bg_dark"/>
               </LinearLayout>
 
               <LinearLayout android:layout_width="match_parent" android:layout_height="55dp"
                   android:orientation="horizontal" android:paddingStart="3dp" android:paddingEnd="3dp">
-                  <TextView android:id="@+id/btn_symbols" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.5" android:gravity="center" android:text="\?123" android:textColor="#fff" android:textSize="16sp" android:background="@drawable/key_bg_dark"/>
-                  <TextView android:id="@+id/btn_emoji" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="Emj" android:textColor="#fff" android:textSize="13sp" android:background="@drawable/key_bg_dark"/>
+                  <com.greyb.keyboard.IconKey android:id="@+id/btn_symbols" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.5" android:textColor="#fff" android:background="@drawable/key_bg_dark"/>
+                  <com.greyb.keyboard.IconKey android:id="@+id/btn_emoji" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:textColor="#fff" android:background="@drawable/key_bg_dark"/>
                   <TextView android:id="@+id/btn_comma" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="," android:textColor="#fff" android:textSize="24sp" android:background="@drawable/key_bg"/>
                   <TextView android:id="@+id/btn_space" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="4" android:gravity="center" android:text="" android:textColor="#888" android:textSize="18sp" android:background="@drawable/key_bg_dark"/>
                   <TextView android:id="@+id/btn_period" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1" android:gravity="center" android:text="." android:textColor="#fff" android:textSize="24sp" android:background="@drawable/key_bg"/>
-                  <TextView android:id="@+id/btn_enter" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.5" android:gravity="center" android:text="Enter" android:textColor="#fff" android:textSize="14sp" android:background="@drawable/key_bg_action"/>
+                  <com.greyb.keyboard.IconKey android:id="@+id/btn_enter" android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="1.5" android:textColor="#fff" android:background="@drawable/key_bg_action"/>
               </LinearLayout>
 
               <View android:layout_width="match_parent" android:layout_height="0dp" android:background="#1e1e1e"/>
@@ -349,7 +411,12 @@ jobs:
           package com.greyb.keyboard
 
           import android.content.*
+          import android.content.res.ColorStateList
+          import android.graphics.Canvas
+          import android.graphics.drawable.Drawable
           import android.graphics.drawable.GradientDrawable
+          import android.graphics.drawable.StateListDrawable
+          import android.util.AttributeSet
           import android.os.*
           import android.text.SpannableString
           import android.text.Spanned
@@ -359,6 +426,22 @@ jobs:
           import android.widget.*
           import android.inputmethodservice.InputMethodService
           import kotlin.math.abs
+
+          // A key that draws a vector icon in its current text color, so the existing
+          // press effect (white bg + black text) recolors the icon automatically.
+          class IconKey(context: Context, attrs: AttributeSet?) : TextView(context, attrs) {
+              private var iconDrawable: Drawable? = null
+              fun setIcon(res: Int) { iconDrawable = context.getDrawable(res)?.mutate(); invalidate() }
+              override fun onDraw(canvas: Canvas) {
+                  super.onDraw(canvas)
+                  val d = iconDrawable ?: return
+                  val s = (22 * resources.displayMetrics.density).toInt()
+                  val l = (width - s) / 2; val tp = (height - s) / 2
+                  d.setBounds(l, tp, l + s, tp + s)
+                  d.setTint(currentTextColor)
+                  d.draw(canvas)
+              }
+          }
 
           class Keyboard : InputMethodService() {
 
@@ -396,6 +479,11 @@ jobs:
               private var sugView1: TextView? = null
               private var sugView2: TextView? = null
               private var sugView3: TextView? = null
+
+              // ── Saved-item delete with Undo (real delete happens after 2 s) ────
+              private lateinit var undoPill: TextView
+              private var undoText: String? = null
+              private val pendingDelete = mutableMapOf<String, Runnable>()
 
               override fun onCreate() { super.onCreate(); loadClipboard(); loadSavedItems(); loadRecentEmojis() }
 
@@ -549,6 +637,21 @@ jobs:
                   overlayCard.addView(overlayContentFrame)
                   overlayFrame.addView(dim)
                   overlayFrame.addView(overlayCard)
+
+                  undoPill = TextView(this).apply {
+                      text = "Undo"; textSize = 15f; gravity = Gravity.CENTER
+                      setTextColor(ColorStateList(arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()),
+                          intArrayOf(0xFF000000.toInt(), 0xFFFFFFFF.toInt())))
+                      setPadding(28.dp, 9.dp, 28.dp, 9.dp); elevation = 20f
+                      background = pressBg(0xFF1565C0.toInt(), 0xFF4FC3F7.toInt(), false, 20.dp)
+                      layoutParams = FrameLayout.LayoutParams(
+                          ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply {
+                          gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL; bottomMargin = 10.dp
+                      }
+                      visibility = View.GONE
+                      setOnClickListener { undoLast() }
+                  }
+                  overlayFrame.addView(undoPill)
               }
 
               private fun showOverlay(
@@ -559,6 +662,7 @@ jobs:
                   cardGravity: Int = Gravity.CENTER,
                   marginEnd: Int = 0
               ) {
+                  hideUndo()
                   overlayTitle.text = title
                   overlayContentFrame.removeAllViews()
                   val isWrap = (cardHeight == ViewGroup.LayoutParams.WRAP_CONTENT)
@@ -577,7 +681,49 @@ jobs:
                   overlayFrame.visibility = View.VISIBLE
               }
 
-              private fun dismissOverlay() { overlayFrame.visibility = View.GONE }
+              private fun dismissOverlay() { overlayFrame.visibility = View.GONE; hideUndo() }
+
+              // Background that turns white while pressed (same press effect as the keys)
+              private fun pressBg(normal: Int, stroke: Int, round: Boolean, radius: Int): StateListDrawable {
+                  fun mk(c: Int) = GradientDrawable().apply {
+                      if (round) setShape(GradientDrawable.OVAL) else setCornerRadius(radius.toFloat())
+                      setColor(c); setStroke(1.dp, stroke)
+                  }
+                  return StateListDrawable().apply {
+                      addState(intArrayOf(android.R.attr.state_pressed), mk(0xFFFFFFFF.toInt()))
+                      addState(intArrayOf(), mk(normal))
+                  }
+              }
+
+              // ── Delete with Undo ──────────────────────────────────────────────
+              // Tap ✕ → item disappears, Undo pill shows. The real delete runs 2 s later on
+              // the keyboard's own handler, so closing the popup or switching keys does NOT
+              // cancel it; only tapping Undo does. onDestroy flushes anything still waiting.
+              private fun requestDelete(text: String) {
+                  pendingDelete.remove(text)?.let { bsHandler.removeCallbacks(it) }
+                  val r = Runnable { commitDelete(text) }
+                  pendingDelete[text] = r
+                  bsHandler.postDelayed(r, 2000)
+                  undoText = text
+                  undoPill.visibility = View.VISIBLE
+                  refreshClipboardContent()
+              }
+              private fun undoLast() {
+                  val t = undoText ?: return
+                  pendingDelete.remove(t)?.let { bsHandler.removeCallbacks(it) }
+                  hideUndo(); refreshClipboardContent()
+              }
+              private fun hideUndo() { undoText = null; if (::undoPill.isInitialized) undoPill.visibility = View.GONE }
+              private fun commitDelete(text: String) {
+                  pendingDelete.remove(text)
+                  savedItems.remove(text); saveSavedItems()
+                  if (undoText == text) hideUndo()
+              }
+              private fun flushPendingDeletes() {
+                  if (pendingDelete.isEmpty()) return
+                  pendingDelete.keys.toList().forEach { k -> pendingDelete.remove(k)?.let { bsHandler.removeCallbacks(it) }; savedItems.remove(k) }
+                  saveSavedItems(); hideUndo()
+              }
 
               // ── Key helpers ───────────────────────────────────────────────────
 
@@ -695,12 +841,12 @@ jobs:
                       "Pull  v  down one row" to "Paste (adds after the cursor)",
                       "Pull  1  down one row" to "Cursor to the very beginning of the text",
                       "Pull  0  down one row" to "Cursor to the very end of the text",
-                      "Del: swipe left" to "Highlights characters as you swipe; swipe back right to unselect; lift your finger to delete them",
-                      "Del: tap / hold" to "Tap deletes one character; hold repeats",
+                      "Backspace key: swipe left" to "Highlights characters as you swipe; swipe back right to unselect; lift your finger to delete them",
+                      "Backspace key: tap / hold" to "Tap deletes one character; hold repeats",
                       "Space: slide" to "Slide left or right to move the cursor",
-                      "Shft" to "Tap = capital once; double tap = CAPS lock",
+                      "Shift arrow" to "Tap = capital once; double tap = CAPS lock (arrow gets a bar)",
                       "Suggestions" to "Tap a word to use it; a red word is not in the list",
-                      "Clip" to "Clipboard history; ★ saves an item, ✕ removes a saved one"
+                      "Clipboard key" to "Shows your latest copy; ★ saves it, the circled ✕ removes a saved item (Undo shows for 2 seconds)"
                   )
                   val container = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL; setPadding(14.dp, 6.dp, 14.dp, 10.dp)
@@ -755,7 +901,7 @@ jobs:
                   fun clipRow(text: String, isRecent: Boolean) {
                       val displayText = if (text.length > 80) text.take(80) + "…" else text
                       val row = LinearLayout(this).apply {
-                          orientation = LinearLayout.HORIZONTAL; setPadding(12.dp, 10.dp, 8.dp, 10.dp)
+                          orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(12.dp, 10.dp, 8.dp, 10.dp)
                           layoutParams = LinearLayout.LayoutParams(
                               ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
                           ).apply { bottomMargin = 2.dp }
@@ -783,40 +929,22 @@ jobs:
                           })
                       } else {
                           row.addView(TextView(this).apply {
-                              this.text = "✕"; textSize = 16f; setTextColor(0xFF666666.toInt()); setPadding(8.dp, 0, 8.dp, 0)
-                              setOnClickListener {
-                                  container.findViewWithTag<View>("confirm_bar")?.let { container.removeView(it) }
-                                  val rowIdx = container.indexOfChild(row)
-                                  val bar = LinearLayout(this@Keyboard).apply {
-                                      tag = "confirm_bar"; orientation = LinearLayout.HORIZONTAL
-                                      setBackgroundColor(0xFF252525.toInt()); setPadding(12.dp, 8.dp, 12.dp, 8.dp)
-                                      gravity = Gravity.CENTER_VERTICAL
-                                      layoutParams = LinearLayout.LayoutParams(
-                                          ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-                                  }
-                                  bar.addView(TextView(this@Keyboard).apply {
-                                      this.text = "Delete?"; textSize = 14f; setTextColor(0xFFCCCCCC.toInt())
-                                      layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
-                                  })
-                                  bar.addView(TextView(this@Keyboard).apply {
-                                      this.text = "Yes"; textSize = 14f; setTextColor(0xFFFF5252.toInt()); setPadding(12.dp, 6.dp, 12.dp, 6.dp)
-                                      setOnClickListener { savedItems.remove(text); saveSavedItems(); refreshClipboardContent() }
-                                  })
-                                  bar.addView(TextView(this@Keyboard).apply {
-                                      this.text = "No"; textSize = 14f; setTextColor(0xFF888888.toInt()); setPadding(12.dp, 6.dp, 8.dp, 6.dp)
-                                      setOnClickListener { container.removeView(bar) }
-                                  })
-                                  container.addView(bar, rowIdx + 1)
-                              }
+                              this.text = "✕"; textSize = 14f; gravity = Gravity.CENTER
+                              setTextColor(ColorStateList(arrayOf(intArrayOf(android.R.attr.state_pressed), intArrayOf()),
+                                  intArrayOf(0xFF000000.toInt(), 0xFFCCCCCC.toInt())))
+                              background = pressBg(0xFF3A3A3A.toInt(), 0xFF666666.toInt(), true, 0)
+                              layoutParams = LinearLayout.LayoutParams(30.dp, 30.dp).apply { marginStart = 6.dp }
+                              setOnClickListener { requestDelete(text) }
                           })
                       }
                       container.addView(row)
                   }
 
-                  val recentList = clipboardItems.take(3)
+                  val recentList = clipboardItems.take(1)
+                  val visibleSaved = savedItems.filter { !pendingDelete.containsKey(it) }
                   if (recentList.isNotEmpty()) { sectionLabel("🕒 Recent"); recentList.forEach { clipRow(it, true) } }
-                  if (savedItems.isNotEmpty()) { sectionLabel("★ Saved"); savedItems.forEach { clipRow(it, false) } }
-                  if (recentList.isEmpty() && savedItems.isEmpty()) {
+                  if (visibleSaved.isNotEmpty()) { sectionLabel("★ Saved"); visibleSaved.forEach { clipRow(it, false) } }
+                  if (recentList.isEmpty() && visibleSaved.isEmpty()) {
                       container.addView(TextView(this).apply {
                           text = "Clipboard is empty"; textSize = 15f; setTextColor(0xFF888888.toInt())
                           gravity = Gravity.CENTER; setPadding(0, 40.dp, 0, 0)
@@ -916,6 +1044,13 @@ jobs:
                           }
                       }
                   }
+                  v.findViewById<IconKey>(R.id.btn_guide).setIcon(R.drawable.ic_guide)
+                  v.findViewById<IconKey>(R.id.btn_clipboard).setIcon(R.drawable.ic_clip)
+                  v.findViewById<IconKey>(R.id.btn_shift).setIcon(R.drawable.ic_shift)
+                  v.findViewById<IconKey>(R.id.btn_backspace).setIcon(R.drawable.ic_backspace)
+                  v.findViewById<IconKey>(R.id.btn_symbols).setIcon(R.drawable.ic_symbols)
+                  v.findViewById<IconKey>(R.id.btn_emoji).setIcon(R.drawable.ic_emoji)
+                  v.findViewById<IconKey>(R.id.btn_enter).setIcon(R.drawable.ic_enter)
                   val letters = "qwertyuiopasdfghjklzxcvbnm"
                   val ids = listOf(R.id.kq,R.id.kw,R.id.ke,R.id.kr,R.id.kt,R.id.ky,R.id.ku,R.id.ki,R.id.ko,R.id.kp,R.id.ka,R.id.ks,R.id.kd,R.id.kf,R.id.kg,R.id.kh,R.id.kj,R.id.kk,R.id.kl,R.id.kz,R.id.kx,R.id.kc,R.id.kv,R.id.kb,R.id.kn,R.id.km)
                   ids.forEachIndexed { i, id -> setupKey(v.findViewById<TextView>(id), R.drawable.key_bg) { typeChar(letters[i]) } }
@@ -1037,7 +1172,7 @@ jobs:
               }
 
               private fun updateShiftKeyAppearance(sv: TextView) {
-                  sv.text = when (shiftState) { ShiftState.LOCKED -> "CAPS"; ShiftState.ONCE -> "SHFT"; ShiftState.OFF -> "Shft" }
+                  (sv as? IconKey)?.setIcon(if (shiftState == ShiftState.LOCKED) R.drawable.ic_shift_lock else R.drawable.ic_shift)
                   sv.setTextColor(if (shiftState == ShiftState.OFF) 0xFFFFFFFF.toInt() else 0xFF4FC3F7.toInt())
               }
 
@@ -1108,7 +1243,7 @@ jobs:
 
               private val Int.dp get() = (this * resources.displayMetrics.density).toInt()
 
-              override fun onDestroy() { super.onDestroy(); stopBackspaceRepeat() }
+              override fun onDestroy() { super.onDestroy(); stopBackspaceRepeat(); flushPendingDeletes() }
           }
           ENDOFFILE
 
