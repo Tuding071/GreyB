@@ -468,7 +468,7 @@ jobs:
                       MotionEvent.ACTION_DOWN -> { x0 = ev.x; y0 = ev.y; swiping = false }
                       MotionEvent.ACTION_MOVE -> {
                           val dx = ev.x - x0; val dy = ev.y - y0
-                          if (!swiping && abs(dx) > 24.dp && abs(dx) > abs(dy) * 1.5f) { swiping = true; return true }
+                          if (!swiping && abs(dx) > 24 * resources.displayMetrics.density && abs(dx) > abs(dy) * 1.5f) { swiping = true; return true }
                       }
                   }
                   return super.onInterceptTouchEvent(ev)
@@ -477,7 +477,7 @@ jobs:
                   if (!swiping) return super.onTouchEvent(ev)
                   if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
                       val dx = ev.x - x0
-                      if (ev.actionMasked == MotionEvent.ACTION_UP && abs(dx) > 60.dp) onSwipe(if (dx < 0) 1 else -1)
+                      if (ev.actionMasked == MotionEvent.ACTION_UP && abs(dx) > 60 * resources.displayMetrics.density) onSwipe(if (dx < 0) 1 else -1)
                       swiping = false
                   }
                   return true
