@@ -460,6 +460,30 @@ jobs:
               }
           }
 
+          // ScrollView that turns a sideways drag into a tab switch. Rows get CANCEL, so nothing gets pasted.
+          private class SwipeScroll(ctx: Context, private val onSwipe: (Int) -> Unit) : ScrollView(ctx) {
+              private var x0 = 0f; private var y0 = 0f; private var swiping = false
+              override fun onInterceptTouchEvent(ev: MotionEvent): Boolean {
+                  when (ev.actionMasked) {
+                      MotionEvent.ACTION_DOWN -> { x0 = ev.x; y0 = ev.y; swiping = false }
+                      MotionEvent.ACTION_MOVE -> {
+                          val dx = ev.x - x0; val dy = ev.y - y0
+                          if (!swiping && abs(dx) > 24.dp && abs(dx) > abs(dy) * 1.5f) { swiping = true; return true }
+                      }
+                  }
+                  return super.onInterceptTouchEvent(ev)
+              }
+              override fun onTouchEvent(ev: MotionEvent): Boolean {
+                  if (!swiping) return super.onTouchEvent(ev)
+                  if (ev.actionMasked == MotionEvent.ACTION_UP || ev.actionMasked == MotionEvent.ACTION_CANCEL) {
+                      val dx = ev.x - x0
+                      if (ev.actionMasked == MotionEvent.ACTION_UP && abs(dx) > 60.dp) onSwipe(if (dx < 0) 1 else -1)
+                      swiping = false
+                  }
+                  return true
+              }
+          }
+
           class Keyboard : InputMethodService() {
 
               private lateinit var rootFrame: FrameLayout
@@ -875,7 +899,7 @@ jobs:
                       "Space: slide" to "Slide left or right to move the cursor",
                       "Shift arrow" to "Tap = capital once; double tap = CAPS lock (arrow gets a bar)",
                       "Suggestions" to "Tap a word to use it; a red word is not in the list",
-                      "Clipboard key" to "Two tabs: Recent (latest copy, Save pill keeps it) and Saved (✕ pill removes an item; Undo shows for 2 seconds)"
+                      "Clipboard key" to "Recent shows the latest 3 copies (Save keeps one); Saved holds your saved ones (✕ removes, Undo shows for 2 seconds). Swipe left or right to switch tabs"
                   )
                   val container = LinearLayout(this).apply {
                       orientation = LinearLayout.VERTICAL; setPadding(14.dp, 6.dp, 14.dp, 10.dp)
@@ -908,7 +932,10 @@ jobs:
                           ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                   }
                   clipboardContainer = container
-                  showOverlay("Clipboard", ScrollView(this).apply {
+                  showOverlay("Clipboard", SwipeScroll(this) { d ->
+                      val n = (clipTab + d).coerceIn(0, 1)
+                      if (n != clipTab) { clipTab = n; refreshClipboardContent() }
+                  }.apply {
                       layoutParams = ViewGroup.LayoutParams(
                           ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                       addView(container)
@@ -952,10 +979,10 @@ jobs:
                       setOnClickListener { onClick() }
                   }
 
-                  fun clipRow(text: String, isRecent: Boolean) {
+                  fun clipRow(text: String, isRecent: Boolean, idx: Int) {
                       val rowBg = StateListDrawable().apply {
                           addState(intArrayOf(android.R.attr.state_pressed), ColorDrawable(0xFFFFFFFF.toInt()))
-                          addState(intArrayOf(), ColorDrawable(0x00000000))
+                          addState(intArrayOf(), ColorDrawable(if (idx % 2 == 0) 0xFF1E1E1E.toInt() else 0xFF2E2E2E.toInt()))
                       }
                       val row = LinearLayout(this).apply {
                           orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL; setPadding(14.dp, 9.dp, 10.dp, 9.dp)
@@ -998,8 +1025,8 @@ jobs:
                       })
                   }
 
-                  val list = if (clipTab == 0) clipboardItems.take(1) else savedItems.toList()
-                  list.forEach { clipRow(it, clipTab == 0) }
+                  val list = if (clipTab == 0) clipboardItems.take(3) else savedItems.toList()
+                  list.forEachIndexed { i, it -> clipRow(it, clipTab == 0, i) }
                   if (list.isEmpty()) {
                       container.addView(TextView(this).apply {
                           text = if (clipTab == 0) "Nothing copied yet" else "No saved items - tap Save on a recent item"
